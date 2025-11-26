@@ -4,12 +4,12 @@ import 'providers/expense_provider.dart';
 import 'screens/home_screen.dart';
 
 void main() {
-  runApp(const ExpenseApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const MyApp());
 }
 
-class ExpenseApp extends StatelessWidget {
-  const ExpenseApp({super.key});
-
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -17,10 +17,7 @@ class ExpenseApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'SpendWise',
-        theme: ThemeData(
-          primarySwatch: Colors.indigo,
-          visualDensity: VisualDensity.adaptivePlatformDensity,
-        ),
+        theme: ThemeData(primarySwatch: Colors.indigo),
         home: const HomeScreen(),
       ),
     );

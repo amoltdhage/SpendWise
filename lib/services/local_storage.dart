@@ -1,40 +1,32 @@
-import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import '../models/expense.dart';
 
 class LocalStorageService {
-  static const String _expensesKey = 'expenses';
+  static const _expensesKey = 'expenses';
+  static const _currencyKey = 'currency';
 
   static Future<void> saveExpenses(List<Expense> expenses) async {
     final prefs = await SharedPreferences.getInstance();
-    final List<String> encoded = expenses.map((e) => jsonEncode({
-          'id': e.id,
-          'title': e.title,
-          'amount': e.amount,
-          'date': e.date.toIso8601String(),
-          'category': e.category,
-        })).toList();
-    await prefs.setStringList(_expensesKey, encoded);
+    final jsonStr = jsonEncode(expenses.map((e) => e.toMap()).toList());
+    await prefs.setString(_expensesKey, jsonStr);
   }
 
   static Future<List<Expense>> loadExpenses() async {
     final prefs = await SharedPreferences.getInstance();
-    final List<String>? encoded = prefs.getStringList(_expensesKey);
-    if (encoded == null) return [];
-    return encoded.map((e) {
-      final map = jsonDecode(e);
-      return Expense(
-        id: map['id'],
-        title: map['title'],
-        amount: (map['amount'] as num).toDouble(),
-        date: DateTime.parse(map['date']),
-        category: map['category'] ?? 'Others',
-      );
-    }).toList();
+    final jsonStr = prefs.getString(_expensesKey);
+    if (jsonStr == null) return [];
+    final List list = jsonDecode(jsonStr);
+    return list.map((e) => Expense.fromMap(e)).toList();
   }
 
-  static Future<void> clearExpenses() async {
+  static Future<void> saveCurrency(String currency) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_expensesKey);
+    await prefs.setString(_currencyKey, currency);
+  }
+
+  static Future<String?> loadCurrency() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_currencyKey);
   }
 }
